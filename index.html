@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Sual Şifa - Zikir Sayacı</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0d0d0d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --gold: #d4af37;
+            --gold-light: #e8c547;
+            --gold-dark: #b8941f;
+            --bg: #0d0d0d;
+            --card-bg: #1a1a1a;
+            --card-border: #2a2a2a;
+            --text: #e5e5e5;
+            --text-muted: #888;
+            --text-dark: #666;
+        }
+        
+        * { 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent; 
+            margin: 0; 
+            padding: 0; 
+            user-select: none;
+        }
+        
+        body { 
+            height: 100dvh; 
+            background: var(--bg); 
+            color: var(--text); 
+            font-family: 'Inter', -apple-system, sans-serif;
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden;
+        }
+        
+        /* HEADER */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background: var(--bg);
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .crescent {
+            width: 24px;
+            height: 24px;
+            color: var(--gold);
+        }
+        
+        .logo-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gold);
+            letter-spacing: 1px;
+        }
+        
+        .settings-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: transparent;
+            border: none;
+            color: var(--gold);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* MAIN CARD */
+        .main-card {
+            margin: 10px 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--gold-dark);
+            border-radius: 24px;
+            padding: 25px 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+        
+        .zikir-arabic {
+            font-family: 'Amiri', serif;
+            font-size: 2rem;
+            color: var(--gold);
+            margin-bottom: 5px;
+            direction: rtl;
+        }
+        
+        .zikir-latin {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--gold-light);
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        
+        .zikir-meaning {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 3px;
+        }
+        
+        .zikir-translit {
+            font-size: 0.75rem;
+            color: var(--text-dark);
+            font-style: italic;
+            margin-bottom: 25px;
+        }
+        
+        .counter-display {
+            font-size: 6rem;
+            font-weight: 300;
+            color: var(--gold);
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+        
+        .counter-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+        
+        .target-section {
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        
+        .target-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .target-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .target-value {
+            font-size: 0.75rem;
+            color: var(--gold);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #2a2a2a;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+        
+        .controls-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-top: auto;
+            margin-bottom: 15px;
+        }
+        
+        .btn-minus {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid var(--gold-dark);
+            background: transparent;
+            color: var(--gold);
+            font-size: 1.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .btn-minus:active {
+            background: rgba(212, 175, 55, 0.1);
+        }
+        
+        .btn-plus {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: var(--bg);
+            font-size: 2.5rem;
+            font-weight: 300;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(212, 175, 55, 0.3);
+            transition: all 0.2s;
+        }
+        
+        .btn-plus:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 10px rgba(212, 175, 55, 0.2);
+        }
+        
+        .btn-reset {
+            padding: 10px 25px;
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+        }
+        
+        .btn-reset:active {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+        
+        /* QUICK TARGETS */
+        .quick-targets {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 20px;
+        }
+        
+        .quick-targets button {
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .quick-targets button.active {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: rgba(212, 175, 55, 0.1);
+        }
+        
+        /* BOTTOM NAV */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 15px 10px calc(15px + env(safe-area-inset-bottom));
+            background: var(--card-bg);
+            border-top: 1px solid var(--card-border);
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 15px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .nav-item.active {
+            color: var(--gold);
+        }
+        
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+        }
+        
+        .nav-item span {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        /* PANELS */
+        .panel {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+        }
+        
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            border-bottom: 1px solid var(--card-border);
+        }
+        
+        .panel-header h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gold);
+        }
+        
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--card-border);
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .panel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+        
+        /* TABS */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            padding: 0 15px 15px;
+            border-bottom: 1px solid var(--card-border);
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            background: transparent;
+            border: 1px solid var(--card-border);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .tab.active {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: rgba(212, 175, 55, 0.1);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .list-item {
+            background: var(--card-bg);
+            padding: 18px 15px;
+            margin-bottom: 10px;
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .list-item:active {
+            border-color: var(--gold-dark);
+        }
+        
+        .list-item .name {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+        
+        .list-item .desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        
+        .list-item .count {
+            font-size: 0.75rem;
+            color: var(--gold);
+            margin-top: 5px;
+        }
+        
+        /* ADD FORM */
+        .add-btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            background: var(--gold);
+            color: var(--bg);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+        
+        .add-form {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 15px;
+            border: 1px solid var(--card-border);
+            display: none;
+        }
+        
+        .add-form input {
+            width: 100%;
+            padding: 14px;
+            background: var(--bg);
+            border: 1px solid var(--card-border);
+            color: var(--text);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+        
+        .add-form input::placeholder {
+            color: var(--text-dark);
+        }
+        
+        /* VERSE CARD */
+        .verse-card {
+            background: var(--card-bg);
+            padding: 20px;
+            margin-bottom: 12px;
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+        }
+        
+        .verse-card .text {
+            color: var(--text);
+            font-size: 1rem;
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+        
+        .verse-card .ref {
+            color: var(--gold);
+            font-size: 0.8rem;
+        }
+        
+        /* CATEGORY FILTERS */
+        .category-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            overflow-x: auto;
+        }
+        
+        .category-filters button {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-muted);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .category-filters button.active {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: rgba(212, 175, 55, 0.1);
+        }
+        
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card-bg);
+            color: var(--gold);
+            padding: 14px 28px;
+            border-radius: 25px;
+            border: 1px solid var(--gold);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 3000;
+            pointer-events: none;
+            font-size: 0.9rem;
+        }
+        
+        .toast.show {
+            opacity: 1;
+        }
+        
+        /* DAILY VERSE BANNER */
+        .daily-verse-banner {
+            margin: 0 20px 10px;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(26, 26, 26, 0.5));
+            border: 1px solid var(--gold-dark);
+            border-radius: 16px;
+            cursor: pointer;
+        }
+        
+        .daily-verse-banner .label {
+            font-size: 0.7rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        
+        .daily-verse-banner .text {
+            font-size: 0.9rem;
+            color: var(--text);
+            line-height: 1.5;
+            font-style: italic;
+        }
+        
+        .daily-verse-banner .ref {
+            font-size: 0.75rem;
+            color: var(--gold);
+            margin-top: 8px;
+            text-align: right;
+        }
+        
+        /* STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+            text-align: center;
+        }
+        
+        .stat-card .value {
+            font-size: 2rem;
+            color: var(--gold);
+            font-weight: 600;
+        }
+        
+        .stat-card .label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid var(--card-border);
+        }
+        
+        .history-item .name {
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+        
+        .history-item .date {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 40px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-left">
+            <svg class="crescent" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8c1.85 0 3.55.63 4.9 1.69C14.95 7.21 14 9.41 14 12s.95 4.79 2.9 6.31C15.55 19.37 13.85 20 12 20z"/>
+            </svg>
+            <span class="logo-text">SUAL ŞİFA</span>
+        </div>
+        <button class="settings-btn" onclick="openPanel('settings')">⚙</button>
+    </header>
+    
+    <!-- DAILY VERSE BANNER -->
+    <div class="daily-verse-banner" onclick="openPanel('verse')">
+        <div class="label">📖 Günün Ayeti</div>
+        <div class="text" id="verseText">Yükleniyor...</div>
+        <div class="ref" id="verseRef"></div>
+    </div>
+
+    <!-- MAIN CARD -->
+    <div class="main-card">
+        <div class="zikir-arabic" id="zikirArabic">سُبْحَانَ الله</div>
+        <div class="zikir-latin" id="zikirLatin">SÜBHANALLAH</div>
+        <div class="zikir-meaning" id="zikirMeaning">Allah'ı noksanlıklardan tenzih ederim</div>
+        <div class="zikir-translit" id="zikirTranslit">subhânallah</div>
+        
+        <div class="counter-display" id="counter">0</div>
+        <div class="counter-label">Okunan Sayı</div>
+        
+        <div class="target-section">
+            <div class="target-header">
+                <span class="target-label">Hedef</span>
+                <span class="target-value" id="targetValue">33</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+        </div>
+        
+        <div class="controls-row">
+            <button class="btn-minus" onclick="decrement()">−</button>
+            <button class="btn-plus" onclick="increment()">+</button>
+        </div>
+        
+        <button class="btn-reset" onclick="resetCounter()">Sıfırla</button>
+    </div>
+    
+    <!-- QUICK TARGETS -->
+    <div class="quick-targets">
+        <button onclick="setTarget(11)" id="t11">11</button>
+        <button onclick="setTarget(33)" id="t33" class="active">33</button>
+        <button onclick="setTarget(99)" id="t99">99</button>
+        <button onclick="setTarget(100)" id="t100">100</button>
+    </div>
+    
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="showPage('home')">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+            <span>Ana Sayfa</span>
+        </button>
+        <button class="nav-item" onclick="openPanel('list')">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/>
+            </svg>
+            <span>Zikirler</span>
+        </button>
+        <button class="nav-item" onclick="openPanel('stats')">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/>
+            </svg>
+            <span>İstatistik</span>
+        </button>
+        <button class="nav-item" onclick="openPanel('verses')">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+            </svg>
+            <span>Ayetler</span>
+        </button>
+    </nav>
+
+    <!-- PANELS -->
+    
+    <!-- Verse Panel -->
+    <div id="verse-panel" class="panel">
+        <div class="panel-header">
+            <button class="back-btn" onclick="closeP()">←</button>
+            <h2>Günün Ayeti</h2>
+            <div style="width:40px"></div>
+        </div>
+        <div class="panel-content">
+            <div class="verse-card">
+                <div class="text" id="fullVerseText"></div>
+                <div class="ref" id="fullVerseRef"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Zikirler Panel (Tabs: Özel Zikirler, 99 Esma, Zikirlerim) -->
+    <div id="list-panel" class="panel">
+        <div class="panel-header">
+            <button class="back-btn" onclick="closeP()">←</button>
+            <h2>Zikirler</h2>
+            <div style="width:40px"></div>
+        </div>
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('special')">Özel</button>
+            <button class="tab" onclick="switchTab('esma')">99 Esma</button>
+            <button class="tab" onclick="switchTab('myzikir')">Zikirlerim</button>
+        </div>
+        <div class="panel-content">
+            <!-- Özel Zikirler Tab -->
+            <div id="tab-special" class="tab-content active">
+                <div id="specialZikirCont"></div>
+            </div>
+            
+            <!-- 99 Esma Tab -->
+            <div id="tab-esma" class="tab-content">
+                <div id="esmaCont"></div>
+            </div>
+            
+            <!-- Zikirlerim Tab -->
+            <div id="tab-myzikir" class="tab-content">
+                <button class="add-btn" onclick="toggleAddForm()">+ Yeni Zikir Ekle</button>
+                <div class="add-form" id="addForm">
+                    <input type="text" id="zikirName" placeholder="Zikir adı (örn: Estağfurullah)">
+                    <input type="text" id="zikirArabic" placeholder="Arapça yazılışı (opsiyonel)">
+                    <input type="text" id="zikirMeaning" placeholder="Anlamı (opsiyonel)">
+                    <input type="number" id="zikirTarget" placeholder="Hedef" value="33">
+                    <button class="add-btn" onclick="addZikir()">Kaydet</button>
+                </div>
+                <div id="myZikirCont"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verses Panel -->
+    <div id="verses-panel" class="panel">
+        <div class="panel-header">
+            <button class="back-btn" onclick="closeP()">←</button>
+            <h2>Ayetler</h2>
+            <div style="width:40px"></div>
+        </div>
+        <div class="panel-content">
+            <div class="category-filters" id="catFilters"></div>
+            <div id="versesCont"></div>
+        </div>
+    </div>
+
+    <!-- Stats Panel -->
+    <div id="stats-panel" class="panel">
+        <div class="panel-header">
+            <button class="back-btn" onclick="closeP()">←</button>
+            <h2>İstatistikler</h2>
+            <div style="width:40px"></div>
+        </div>
+        <div class="panel-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="value" id="totalZikir">0</div>
+                    <div class="label">Toplam Zikir</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="totalComplete">0</div>
+                    <div class="label">Tamamlanan</div>
+                </div>
+            </div>
+            <h3 style="color:var(--gold);font-size:0.9rem;margin-bottom:15px;">Son Tamamlananlar</h3>
+            <div id="historyCont"></div>
+        </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div id="settings-panel" class="panel">
+        <div class="panel-header">
+            <button class="back-btn" onclick="closeP()">←</button>
+            <h2>Ayarlar</h2>
+            <div style="width:40px"></div>
+        </div>
+        <div class="panel-content">
+            <div class="list-item" onclick="clearAllData()">
+                <div class="name">🗑️ Tüm Verileri Temizle</div>
+                <div class="desc">Zikir geçmişi ve ayarları sıfırla</div>
+            </div>
+            <div class="list-item">
+                <div class="name">📱 Uygulama Hakkında</div>
+                <div class="desc">Sual Şifa v1.0</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+<script src="verses.js"></script>
+<script>
+    // 99 Esmâ-i Hüsna (Tam Liste)
+    const esmalar = [
+        {n:"Allah", a:"الله", m:"Celle Celaluhu - Yüce Allah", t:"Allahu ekber"},
+        {n:"Er-Rahmân", a:"الرحمن", m:"Çok merhametli, esirgeyen", t:"er-rahmân"},
+        {n:"Er-Rahîm", a:"الرحيم", m:"Çok bağışlayan, şefkatli", t:"er-rahîm"},
+        {n:"El-Melik", a:"الملك", m:"Mutlak hükümran, malik", t:"el-melik"},
+        {n:"El-Kuddûs", a:"القدوس", m:"Her türlü eksiklikten uzak, münezzeh", t:"el-kuddûs"},
+        {n:"Es-Selâm", a:"السلام", m:"Selamet veren, emniyet veren", t:"es-selâm"},
+        {n:"El-Mü'min", a:"المؤمن", m:"Güven veren, koruyan", t:"el-mü'min"},
+        {n:"El-Müheymin", a:"المهيمن", m:"Gözeten, koruyan, şahit", t:"el-müheymin"},
+        {n:"El-Azîz", a:"العزيز", m:"Aziz, galip, üstün", t:"el-azîz"},
+        {n:"El-Cebbâr", a:"الجبار", m:"İstediğini yapan, dilediğini zorla yaptıran", t:"el-cebbâr"},
+        {n:"El-Mütekebbir", a:"المتكبر", m:"Büyüklükte eşi benzeri olmayan", t:"el-mütekebbir"},
+        {n:"El-Hâlık", a:"الخالق", m:"Yaratan, var eden", t:"el-hâlık"},
+        {n:"El-Bâri", a:"البارئ", m:"Kusursuz yaratan, düzene koyan", t:"el-bâri"},
+        {n:"El-Musavvir", a:"المصور", m:"Şekil veren, suret veren", t:"el-musavvir"},
+        {n:"El-Gaffâr", a:"الغفار", m:"Çok bağışlayan, günahları örten", t:"el-gaffâr"},
+        {n:"El-Kahhâr", a:"القهار", m:"Her şeye galip gelen, zorla yaptıran", t:"el-kahhâr"},
+        {n:"El-Vehhâb", a:"الوهاب", m:"Karşılıksız veren, çok ihsan eden", t:"el-vehhâb"},
+        {n:"Er-Rezzâk", a:"الرزاق", m:"Rızık veren, rızıklandıran", t:"er-rezzâk"},
+        {n:"El-Fettâh", a:"الفتاح", m:"Kapıları açan, hüküm veren", t:"el-fettâh"},
+        {n:"El-Alîm", a:"العليم", m:"Her şeyi bilen", t:"el-alîm"},
+        {n:"El-Kâbız", a:"القابض", m:"Ruhları alan, dilediğini daraltan", t:"el-kâbız"},
+        {n:"El-Bâsit", a:"الباسط", m:"Rızıkları genişleten, dilediğini genişleten", t:"el-bâsit"},
+        {n:"El-Hâfiz", a:"الحافظ", m:"Koruyan, gözeten", t:"el-hâfiz"},
+        {n:"Er-Râfi", a:"الرافع", m:"Derece yükselten, yükselten", t:"er-râfi"},
+        {n:"El-Mu'izz", a:"المعز", m:"İzzet veren, aziz kılan", t:"el-mu'izz"},
+        {n:"El-Müzil", a:"المذل", m:"Zillete düşüren, alçaltan", t:"el-müzil"},
+        {n:"Es-Semi", a:"السميع", m:"Her şeyi işiten", t:"es-semi"},
+        {n:"El-Basîr", a:"البصير", m:"Her şeyi gören", t:"el-basîr"},
+        {n:"El-Hakem", a:"الحكم", m:"Mutlak hüküm veren", t:"el-hakem"},
+        {n:"El-Adl", a:"العدل", m:"Mutlak adalet sahibi", t:"el-adl"},
+        {n:"El-Lâtif", a:"اللطيف", m:"Lütufkâr, ince işleri bilen", t:"el-lâtif"},
+        {n:"El-Habîr", a:"الخبير", m:"Her şeyden haberdar olan", t:"el-habîr"},
+        {n:"El-Halîm", a:"الحليم", m:"Yumuşak davranan, tez davranmayan", t:"el-halîm"},
+        {n:"El-Azîm", a:"العظيم", m:"Büyük, azamet sahibi", t:"el-azîm"},
+        {n:"El-Gafûr", a:"الغفور", m:"Çok bağışlayan", t:"el-gafûr"},
+        {n:"Eş-Şekûr", a:"الشكور", m:"Az amele çok sevap veren", t:"eş-şekûr"},
+        {n:"El-Aliyy", a:"العلي", m:"Yüce, ulu", t:"el-aliyy"},
+        {n:"El-Kebîr", a:"الكبير", m:"Büyük, azametli", t:"el-kebîr"},
+        {n:"El-Hafîz", a:"الحفيظ", m:"Her şeyi koruyan, gözeten", t:"el-hafîz"},
+        {n:"El-Mukît", a:"المقيت", m:"Her şeyin rızkını veren, koruyan", t:"el-mukît"},
+        {n:"El-Hasîb", a:"الحسيب", m:"Hesap gören, yeterli olan", t:"el-hasîb"},
+        {n:"El-Celîl", a:"الجليل", m:"Celal ve azamet sahibi", t:"el-celîl"},
+        {n:"El-Kerîm", a:"الكريم", m:"Cömert, ikram eden", t:"el-kerîm"},
+        {n:"Er-Rakîb", a:"الرقيب", m:"Gözeten, şahit olan", t:"er-rakîb"},
+        {n:"El-Mucîb", a:"المجيب", m:"Duaları kabul eden", t:"el-mucîb"},
+        {n:"El-Vâsi", a:"الواسع", m:"Rahmeti her şeyi kaplayan", t:"el-vâsi"},
+        {n:"El-Hakîm", a:"الحكيم", m:"Hikmet sahibi, hüküm ve hikmet sahibi", t:"el-hakîm"},
+        {n:"El-Vedûd", a:"الودود", m:"Çok seven, sevilen", t:"el-vedûd"},
+        {n:"El-Mecîd", a:"المجيد", m:"Şan ve şeref sahibi, cömert", t:"el-mecîd"},
+        {n:"El-Bâis", a:"الباعث", m:"Ölüleri dirilten", t:"el-bâis"},
+        {n:"Eş-Şehîd", a:"الشهيد", m:"Her şeye şahit olan", t:"eş-şehîd"},
+        {n:"El-Hakk", a:"الحق", m:"Mutlak hak, var olan", t:"el-hakk"},
+        {n:"El-Vekîl", a:"الوكيل", m:"İşleri yöneten, tevekkül edilip dayanılan", t:"el-vekîl"},
+        {n:"El-Kaviyy", a:"القوي", m:"Kuvvetli, güçlü", t:"el-kaviyy"},
+        {n:"El-Metîn", a:"المتين", m:"Sarsılmaz, sağlam", t:"el-metîn"},
+        {n:"El-Veliyy", a:"الولي", m:"Dost, yardımcı, veli", t:"el-veliyy"},
+        {n:"El-Hamîd", a:"الحميد", m:"Övülmeye layık, hamd edilen", t:"el-hamîd"},
+        {n:"El-Muhsî", a:"المحصي", m:"Her şeyi sayan, bilen", t:"el-muhsî"},
+        {n:"El-Mübdi", a:"المبدئ", m:"İlk defa yaratan", t:"el-mübdi"},
+        {n:"El-Muîd", a:"المعيد", m:"Yaratmayı tekrarlayan, ölüleri dirilten", t:"el-muîd"},
+        {n:"El-Muhyî", a:"المحيي", m:"Dirilten, hayat veren", t:"el-muhyî"},
+        {n:"El-Mümît", a:"المميت", m:"Öldüren", t:"el-mümît"},
+        {n:"El-Hayy", a:"الحي", m:"Ebedi diri", t:"el-hayy"},
+        {n:"El-Kayyûm", a:"القيوم", m:"Kendi varlığıyla ve bütün varlıklarla ayakta duran", t:"el-kayyûm"},
+        {n:"El-Vâcid", a:"الواجد", m:"Dilediğini bulan, hiçbir şeye muhtaç olmayan", t:"el-vâcid"},
+        {n:"El-Mâcid", a:"الماجد", m:"İzzet ve şeref sahibi", t:"el-mâcid"},
+        {n:"El-Vâhid", a:"الواحد", m:"Bir olan, eşi benzeri olmayan", t:"el-vâhid"},
+        {n:"Es-Samed", a:"الصمد", m:"Her şeyin kendisine muhtaç olduğu, kendisinin hiçbir şeye muhtaç olmadığı", t:"es-samed"},
+        {n:"El-Kâdir", a:"القادر", m:"Her şeye gücü yeten", t:"el-kâdir"},
+        {n:"El-Muktedir", a:"المقتدر", m:"Dilediğini yapacak güçte olan", t:"el-muktedir"},
+        {n:"El-Mukaddim", a:"المقدم", m:"Dilediğini öne geçiren", t:"el-mukaddim"},
+        {n:"El-Muahhir", a:"المؤخر", m:"Dilediğini geri bırakan", t:"el-muahhir"},
+        {n:"El-Evvel", a:"الأول", m:"Ezeli, ilk olan", t:"el-evvel"},
+        {n:"El-Âhir", a:"الآخر", m:"Ebedi, son olan", t:"el-âhir"},
+        {n:"Ez-Zâhir", a:"الظاهر", m:"Açık, görünen", t:"ez-zâhir"},
+        {n:"El-Bâtın", a:"الباطن", m:"Gizli, görünmeyen", t:"el-bâtın"},
+        {n:"El-Vâlî", a:"الوالي", m:"İşleri yöneten, veli olan", t:"el-vâlî"},
+        {n:"El-Müteâlî", a:"المتعالي", m:"Her türlü eksiklikten uzak, yüce", t:"el-müteâlî"},
+        {n:"El-Berr", a:"البر", m:"İyilik eden, ihsan eden", t:"el-berr"},
+        {n:"Et-Tevvâb", a:"التواب", m:"Tövbeleri kabul eden, tövbe edenleri çok seven", t:"et-tevvâb"},
+        {n:"El-Müntekim", a:"المنتقم", m:"Zalimlerden intikam alan", t:"el-müntekim"},
+        {n:"El-Afuvv", a:"العفو", m:"Affeden, affı çok olan", t:"el-afuvv"},
+        {n:"Er-Raûf", a:"الرؤوف", m:"Çok şefkatli, merhametli", t:"er-raûf"},
+        {n:"Mâlik-ül Mülk", a:"مالك الملك", m:"Mülkün sahibi, malik", t:"mâlik-ül mülk"},
+        {n:"Zü'l-Celâli ve'l İkrâm", a:"ذو الجلال والإكرام", m:"Celal ve ikram sahibi", t:"zü'l-celâli ve'l ikrâm"},
+        {n:"El-Muksit", a:"المقسط", m:"Adaletli, hakkı yerine getiren", t:"el-muksit"},
+        {n:"El-Câmi", a:"الجامع", m:"Toplayan, bir araya getiren", t:"el-câmi"},
+        {n:"El-Ganiyy", a:"الغني", m:"Zengin, hiçbir şeye muhtaç olmayan", t:"el-ganiyy"},
+        {n:"El-Mugnî", a:"المغني", m:"Zengin eden, ihtiyaç gideren", t:"el-mugnî"},
+        {n:"El-Mâni", a:"المانع", m:"Engelleyen, zarar veren şeyleri men eden", t:"el-mâni"},
+        {n:"Ed-Dârr", a:"الضار", m:"Zarar veren", t:"ed-dârr"},
+        {n:"En-Nâfi", a:"النافع", m:"Fayda veren", t:"en-nâfi"},
+        {n:"En-Nûr", a:"النور", m:"Nur, aydınlık veren", t:"en-nûr"},
+        {n:"El-Hâdî", a:"الهادي", m:"Hidayet veren, doğru yola ileten", t:"el-hâdî"},
+        {n:"El-Bedî", a:"البديع", m:"Eşi benzeri olmayan güzellikte yaratan", t:"el-bedî"},
+        {n:"El-Bâkî", a:"الباقي", m:"Ebedi kalan, sona ermeyen", t:"el-bâkî"},
+        {n:"El-Vâris", a:"الوارث", m:"Her şeyin varisi, kalan", t:"el-vâris"},
+        {n:"Er-Reşîd", a:"الرشيد", m:"Doğru yola ileten, hidayet eden", t:"er-reşîd"},
+        {n:"Es-Sabûr", a:"الصبور", m:"Çok sabreden", t:"es-sabûr"}
+    ];
+
+    // Özel Zikirler
+    const ozelZikirler = [
+        {n:"Sübhanallah", a:"سُبْحَانَ الله", m:"Allah'ı noksanlıklardan tenzih ederim", t:"subhânallah"},
+        {n:"Elhamdulillah", a:"الحمد لله", m:"Hamd Allah'a mahsustur", t:"elhamdulillah"},
+        {n:"Allahu Ekber", a:"الله أكبر", m:"Allah en büyüktür", t:"allâhu ekber"},
+        {n:"Lâ ilâhe illallah", a:"لا إله إلا الله", m:"Allah'tan başka ilah yoktur", t:"lâ ilâhe illallah"},
+        {n:"Estağfurullah", a:"أستغفر الله", m:"Allah'tan bağışlanma dilerim", t:"estağfurullah"},
+        {n:"Sallallahü Aleyhi ve Sellem", a:"صلى الله عليه وسلم", m:"Allah ona ve ailesine rahmet etsin", t:"sallallahü aleyhi ve sellem"},
+        {n:"Bismillahirrahmanirrahim", a:"بسم الله الرحمن الرحيم", m:"Rahman ve Rahim olan Allah'ın adıyla", t:"bismillahirrahmanirrahim"},
+        {n:"Hasbunallahü ve Ni'mel Vekil", a:"حسبنا الله ونعم الوكيل", m:"Allah bize yeter, O ne güzel vekildir", t:"hasbunallahü ve ni'mel vekil"},
+        {n:"Lâ havle ve lâ kuvvete illâ billâh", a:"لا حول ولا قوة إلا بالله", m:"Güç ve kuvvet ancak Allah'tandır", t:"lâ havle ve lâ kuvvete illâ billâh"},
+        {n:"Mâşâallah", a:"ما شاء الله", m:"Allah'ın dilediği oldu", t:"mâşâallah"},
+        {n:"İnşallah", a:"إن شاء الله", m:"Allah dilerse", t:"inşallah"},
+        {n:"Elhamdulillahi Rabbil Âlemin", a:"الحمد لله رب العالمين", m:"Âlemlerin Rabbi Allah'a hamd olsun", t:"elhamdulillahi rabbil âlemin"}
+    ];
+
+    let state = { 
+        count: 0, 
+        target: 33, 
+        current: ozelZikirler[0],
+        history: [], 
+        customZikirs: [],
+        totalCount: 0
+    };
+
+    function init() {
+        const saved = JSON.parse(localStorage.getItem('sual_data') || '{}');
+        Object.assign(state, saved);
+        
+        // Günlük ayeti göster
+        const gunlukAyet = AyetlerRepo.getGunlukAyet();
+        document.getElementById('verseText').innerText = gunlukAyet.ayet;
+        document.getElementById('verseRef').innerText = gunlukAyet.kaynak + ", " + gunlukAyet.ayetNo;
+        
+        updateDisplay();
+        renderSpecialZikirler();
+        renderEsmalar();
+        renderMyZikirs();
+        renderCategoryFilters();
+        renderVerses();
+        updateStats();
+    }
+
+    function updateDisplay() {
+        document.getElementById('zikirArabic').innerText = state.current.a || state.current.n;
+        document.getElementById('zikirLatin').innerText = state.current.n.toUpperCase();
+        document.getElementById('zikirMeaning').innerText = state.current.m || '';
+        document.getElementById('zikirTranslit').innerText = state.current.t || '';
+        document.getElementById('counter').innerText = state.count;
+        document.getElementById('targetValue').innerText = state.target;
+        
+        const progress = (state.count / state.target) * 100;
+        document.getElementById('progressFill').style.width = progress + '%';
+        
+        localStorage.setItem('sual_data', JSON.stringify(state));
+    }
+
+    function increment() {
+        state.count++;
+        state.totalCount++;
+        if(navigator.vibrate) navigator.vibrate(20);
+        updateDisplay();
+        
+        if (state.count == state.target) {
+            state.history.unshift({
+                n: state.current.n, 
+                d: new Date().toLocaleDateString('tr-TR'),
+                t: new Date().toLocaleTimeString('tr-TR', {hour: '2-digit', minute:'2-digit'})
+            });
+            showToast("Tamamlandı! 🌟");
+            updateStats();
+        }
+    }
+
+    function decrement() {
+        if (state.count > 0) {
+            state.count--;
+            state.totalCount--;
+            updateDisplay();
+        }
+    }
+
+    function resetCounter() {
+        if(confirm('Sayaç sıfırlansın mı?')) {
+            state.count = 0;
+            updateDisplay();
+        }
+    }
+
+    function setTarget(t) {
+        state.target = t;
+        state.count = 0;
+        updateDisplay();
+        
+        document.querySelectorAll('.quick-targets button').forEach(b => b.classList.remove('active'));
+        document.getElementById('t' + t).classList.add('active');
+    }
+
+    function selectZikir(zikir, target = null) {
+        state.current = zikir;
+        state.target = target || state.target;
+        state.count = 0;
+        updateDisplay();
+        closeP();
+    }
+
+    function openPanel(id) {
+        document.getElementById(id + '-panel').style.display = 'flex';
+        if(id === 'stats') updateStats();
+        if(id === 'verse') {
+            const gunlukAyet = AyetlerRepo.getGunlukAyet();
+            document.getElementById('fullVerseText').innerText = gunlukAyet.ayet;
+            document.getElementById('fullVerseRef').innerText = gunlukAyet.kaynak + ", " + gunlukAyet.ayetNo;
+        }
+    }
+
+    function closeP() {
+        document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
+    }
+
+    function switchTab(tabName) {
+        // Tab butonlarını güncelle
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        // Tab içeriklerini güncelle
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById('tab-' + tabName).classList.add('active');
+    }
+
+    function toggleAddForm() {
+        const form = document.getElementById('addForm');
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function addZikir() {
+        const n = document.getElementById('zikirName').value.trim();
+        const a = document.getElementById('zikirArabic').value.trim();
+        const m = document.getElementById('zikirMeaning').value.trim();
+        const t = parseInt(document.getElementById('zikirTarget').value);
+        
+        if(n && t) {
+            state.customZikirs.push({n, a, m, t, tr: n.toLowerCase()});
+            localStorage.setItem('sual_data', JSON.stringify(state));
+            renderMyZikirs();
+            document.getElementById('addForm').style.display = 'none';
+            document.getElementById('zikirName').value = '';
+            document.getElementById('zikirArabic').value = '';
+            document.getElementById('zikirMeaning').value = '';
+            document.getElementById('zikirTarget').value = '33';
+            showToast('Zikir eklendi! ✓');
+        } else {
+            showToast('Zikir adı ve hedef zorunludur!');
+        }
+    }
+
+    function renderSpecialZikirler() {
+        const html = ozelZikirler.map(z => 
+            `<div class="list-item" onclick='selectZikir(${JSON.stringify(z).replace(/'/g, "&#39;")})'>
+                <div class="name">${z.a ? z.a + ' ' : ''}${z.n}</div>
+                <div class="desc">${z.m}</div>
+            </div>`
+        ).join('');
+        document.getElementById('specialZikirCont').innerHTML = html;
+    }
+
+    function renderEsmalar() {
+        const html = esmalar.map((e, i) => 
+            `<div class="list-item" onclick='selectZikir(${JSON.stringify(e).replace(/'/g, "&#39;")})'>
+                <div class="name">${e.a} ${e.n}</div>
+                <div class="desc">${e.m}</div>
+                <div class="count">${i+1}</div>
+            </div>`
+        ).join('');
+        document.getElementById('esmaCont').innerHTML = html;
+    }
+
+    function renderMyZikirs() {
+        if (state.customZikirs.length === 0) {
+            document.getElementById('myZikirCont').innerHTML = '<div class="empty-state">Henüz özel zikir eklenmemiş<br>+ butonuna tıklayarak ekleyebilirsiniz</div>';
+            return;
+        }
+        const html = state.customZikirs.map((z, i) => 
+            `<div class="list-item" onclick='selectZikir(${JSON.stringify(z).replace(/'/g, "&#39;")}, ${z.t})'>
+                <div class="name">${z.a ? z.a + ' ' : ''}${z.n}</div>
+                <div class="desc">${z.m || ''} • Hedef: ${z.t}</div>
+            </div>`
+        ).join('');
+        document.getElementById('myZikirCont').innerHTML = html;
+    }
+
+    function renderCategoryFilters() {
+        const kategoriler = AyetlerRepo.getKategoriler();
+        const html = `<button class="active" onclick="filterVerses('all', this)">Tümü</button>` +
+            kategoriler.map(k => `<button onclick="filterVerses('${k}', this)">${k}</button>`).join('');
+        document.getElementById('catFilters').innerHTML = html;
+    }
+
+    function renderVerses(kategori = 'all') {
+        let ayetler = [];
+        if (kategori === 'all') {
+            const seen = new Set();
+            ayetler = AyetlerRepo.gunlukAyetler.filter(a => {
+                if (seen.has(a.ayet)) return false;
+                seen.add(a.ayet);
+                return true;
+            }).slice(0, 30);
+        } else {
+            ayetler = AyetlerRepo.getKategoriAyetleri(kategori);
+        }
+        
+        document.getElementById('versesCont').innerHTML = ayetler.map(v => 
+            `<div class="verse-card">
+                <div class="text">${v.ayet}</div>
+                <div class="ref">${v.kaynak}</div>
+            </div>`
+        ).join('');
+    }
+
+    function filterVerses(kategori, btn) {
+        document.querySelectorAll('.category-filters button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderVerses(kategori);
+    }
+
+    function updateStats() {
+        document.getElementById('totalZikir').innerText = state.totalCount;
+        document.getElementById('totalComplete').innerText = state.history.length;
+        
+        if (state.history.length === 0) {
+            document.getElementById('historyCont').innerHTML = '<div class="empty-state">Henüz tamamlanan zikir yok</div>';
+            return;
+        }
+        
+        const historyHtml = state.history.slice(0, 10).map(h => 
+            `<div class="history-item">
+                <div>
+                    <div class="name">${h.n}</div>
+                    <div class="date">${h.d} • ${h.t}</div>
+                </div>
+            </div>`
+        ).join('');
+        document.getElementById('historyCont').innerHTML = historyHtml;
+    }
+
+    function clearAllData() {
+        if(confirm('Tüm veriler silinecek. Emin misiniz?')) {
+            localStorage.removeItem('sual_data');
+            state = { 
+                count: 0, 
+                target: 33, 
+                current: ozelZikirler[0],
+                history: [], 
+                customZikirs: [],
+                totalCount: 0
+            };
+            updateDisplay();
+            renderMyZikirs();
+            showToast('Tüm veriler silindi');
+        }
+    }
+
+    function showToast(m) {
+        const t = document.getElementById('toast');
+        t.innerText = m;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    function showPage(page) {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+    }
+
+    // Service Worker
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    init();
+</script>
+</body>
+</html>
